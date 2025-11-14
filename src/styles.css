@@ -1,0 +1,177 @@
+/*
+  Modern, accessible stylesheet for React Memory Game
+  - CSS variables for theme customization
+  - Utility helpers (visually-hidden, btn)
+  - Responsive grid and accessible focus states
+  - Optional card flip/match animations (no markup changes required)
+*/
+
+:root {
+  /* Theme tokens */
+  --bg: #2a1b4d;
+  --bg-2: #3d2666;
+  --surface: #1f1535;
+  --card-bg: #2d1f47;
+  --accent: #ffcb05;
+  --accent-2: #ffb84d;
+  --muted: #9fb0c8;
+  --text: #e6eef8;
+  --glass: rgba(255,255,255,0.03);
+  --radius: 12px;
+  --shadow-1: 0 6px 18px rgba(2,6,23,0.5);
+  --shadow-strong: 0 12px 36px rgba(2,6,23,0.6);
+  --transition: 180ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* Reset & sensible defaults */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html,body,#root { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  line-height: 1.35;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 28px auto;
+  padding: 20px;
+}
+
+/* Header / hero */
+.hero { margin-bottom: 18px; }
+.hero h1 {
+  margin: 0 0 6px 0;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  letter-spacing: -0.02em;
+}
+.hero p { color: var(--muted); margin: 0; }
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.scoreboard .score,
+.scoreboard .best {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-1);
+  font-weight: 600;
+}
+.scoreboard .label { color: var(--muted); font-size: 0.85rem; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  color: #071226;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(255,188,72,0.14);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.btn:active { transform: translateY(1px) scale(.998); }
+.btn:focus { outline: 3px solid rgba(255,203,5,0.18); outline-offset: 3px; }
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+/* Card base layout — keeps compatibility with existing markup */
+.card {
+  background: linear-gradient(180deg, var(--glass), rgba(0,0,0,0.12));
+  border-radius: var(--radius);
+  padding: 10px;
+  cursor: pointer;
+  transition: transform 240ms ease, box-shadow 240ms ease, opacity 200ms ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-strong); }
+
+/* Focus styles for accessibility */
+.card:focus,
+.card:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(255,203,5,0.08); transform: translateY(-4px); }
+
+.card-image { width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
+.card-image img { max-width: 100%; max-height: 100%; display:block; }
+.card-body { color: var(--muted); text-align: center; margin-top: 8px; }
+.card-body h3 { margin: 6px 0 0; text-transform: capitalize; font-size: 0.95rem; }
+
+/* Loading / placeholder */
+.loading { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 20px; }
+
+.footer { margin-top: 20px; color: var(--muted); font-size: 0.9rem; }
+
+/* Card states — these can be toggled by JS (class names: .flipped, .is-flipped, .matched) */
+.card.flipped { transform: rotateY(180deg) scale(1.02); box-shadow: 0 20px 40px rgba(2,6,23,0.6); }
+.card.is-flipped { transform: rotateY(180deg) scale(1.02); }
+.card.matched { transform: scale(1.03); box-shadow: 0 20px 60px rgba(255,203,5,0.12); border: 1px solid rgba(255,203,5,0.06); }
+.card.disabled { pointer-events: none; opacity: 0.6; }
+
+/* Optional flip inner markup support (if you add a .card-inner element) */
+.card { perspective: 1000px; }
+.card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 480ms cubic-bezier(.2,.9,.2,1); }
+.card.is-flipped .card-inner, .card.flipped .card-inner { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; backface-visibility: hidden; display:flex; align-items:center; justify-content:center; border-radius: inherit; }
+.card-front { background: transparent; }
+.card-back { transform: rotateY(180deg); background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.08)); }
+
+/* Small utilities */
+.visually-hidden, .sr-only {
+  border: 0 !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+  -webkit-clip-path: inset(50%) !important;
+  clip-path: inset(50%) !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  position: absolute !important;
+  width: 1px !important;
+  white-space: nowrap !important;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card, .card-inner, .btn { transition: none !important; animation: none !important; }
+}
+
+/* Responsive tweaks */
+@media (max-width: 520px) {
+  .scoreboard { gap: 8px; }
+  .card { min-height: 140px; }
+  .card-image { width: 100px; height: 100px; }
+}
+
+/* Dark/light toggles (optional): consumer may add .theme-light on body */
+body.theme-light {
+  --bg: #f7fafc; --bg-2:#eef2f7; --text: #0b1220; --glass: rgba(11,18,32,0.03); --muted: #475569;
+}
